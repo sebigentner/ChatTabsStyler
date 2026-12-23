@@ -26,7 +26,13 @@ local L = {
     PRESET_GLASS = "Frosted Glass",
     PRESET_CLASS = "Class Accent",
     PRESET_SHADOW = "Shadow",
+    PRESET_CLEAN = "Clean",
     PRESET_BLIZZARD = "Blizzard Default",
+    PREVIEW_LABEL = "Preview",
+    PREVIEW_CURRENT = "Current",
+    PREVIEW_TAB_GENERAL = "General",
+    PREVIEW_TAB_COMBAT = "Combat Log",
+    PREVIEW_TAB_WHISPER = "Whisper",
 
     -- Sections
     SECTION_PRESETS = "Quick Presets",
@@ -127,7 +133,13 @@ local locales = {
         PRESET_GLASS = "Milchglas",
         PRESET_CLASS = "Klassenfarbe",
         PRESET_SHADOW = "Schatten",
+        PRESET_CLEAN = "Clean",
         PRESET_BLIZZARD = "Blizzard Standard",
+        PREVIEW_LABEL = "Vorschau",
+        PREVIEW_CURRENT = "Aktuell",
+        PREVIEW_TAB_GENERAL = "Allgemein",
+        PREVIEW_TAB_COMBAT = "Kampflog",
+        PREVIEW_TAB_WHISPER = "Flüstern",
 
         SECTION_PRESETS = "Schnell-Vorlagen",
         TAB_PRESETS_LOOK = "Vorlagen & Stil",

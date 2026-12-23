@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.3
+- Added new built-in **Clean** preset (sharp, borderless dark active tab with `DORISPP` typography).
+- Styled **Quick Presets** and custom preset buttons as live-rendered chat tabs, and added an interactive **Live Preview** strip showing Active, Hover, and Inactive states on mouseover.
+- Fixed custom preset buttons failing to render due to a nil reference during button creation.
+- Fixed **Show Tabs Only on Mouseover** fade-out conflicts with Blizzard's `UIFrameFade` (`FCF_FadeInChatFrame` / `FCF_FadeOutChatFrame`), initial `lastHoveredTime` fade-in glitch, and unnecessary full-style refreshes during fade ticks.
+- Polished Options panel spacing across all 4 tabs and unified section headers and dropdowns with the Warcraft gold/bronze palette.
+
 ## v1.0.2
 - Updated `usecase-options.jpg` showcase graphic to display accurate built-in preset names.
 

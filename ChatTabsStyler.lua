@@ -229,6 +229,44 @@ ns.PRESETS = {
         activeAlpha = 1.0,
         inactiveAlpha = 0.80,
     },
+    CLEAN = {
+        useCustomStyle = true,
+        showBackground = true,
+        showBorder = false,
+        borderSize = 1,
+        tabHeight = 27,
+        tabMinWidth = 74,
+        tabSpacing = 3,
+        paddingLeft = 9,
+        paddingRight = 12,
+        marginTop = 2,
+        marginBottom = 2,
+        marginLeft = 0,
+        marginRight = 1,
+        textOffsetY = 0,
+        textAlign = "CENTER",
+        cornerStyle = "SHARP",
+        tabShadow = false,
+        indicatorStyle = "NONE",
+        indicatorHeight = 2,
+        useClassAccent = false,
+        fontKey = "DORISPP",
+        fontSize = 12,
+        fontOutline = "",
+        fontShadow = true,
+        activeBgColor = { r = 0, g = 0, b = 0, a = 0.57 },
+        inactiveBgColor = { r = 0, g = 0, b = 0, a = 0 },
+        hoverBgColor = { r = 0.1, g = 0.12, b = 0.16, a = 0.45 },
+        activeBorderColor = { r = 0, g = 0, b = 0, a = 0 },
+        inactiveBorderColor = { r = 0, g = 0, b = 0, a = 0 },
+        indicatorColor = { r = 1, g = 0.82, b = 0, a = 0 },
+        activeTextColor = { r = 1, g = 1, b = 1, a = 1 },
+        inactiveTextColor = { r = 0.92, g = 0.98, b = 1, a = 1 },
+        hoverTextColor = { r = 1, g = 0.92, b = 0.5, a = 1 },
+        useClassText = false,
+        activeAlpha = 0.55,
+        inactiveAlpha = 0,
+    },
 }
 
 local function DeepCopy(src)
@@ -427,6 +465,35 @@ local function RestoreBlizzardTab(tab)
     end
 end
 
+local function ApplyTabAlpha(tab)
+    if not tab or not ChatTabsStylerDB or isRestoringDefault then
+        return
+    end
+    local db = ChatTabsStylerDB
+    if db.addonEnabled == false then
+        return
+    end
+    local selected = IsTabSelected(tab)
+    local targetAlpha = selected and db.activeAlpha or db.inactiveAlpha
+    if db.hoverOnly then
+        targetAlpha = targetAlpha * hoverFadeFactor
+    end
+    if UIFrameFadeRemoveFrame then
+        UIFrameFadeRemoveFrame(tab)
+    end
+    tab:SetAlpha(targetAlpha)
+end
+
+local function ApplyAllTabsAlpha()
+    local numWindows = NUM_CHAT_WINDOWS or 10
+    for i = 1, numWindows do
+        local tab = _G["ChatFrame" .. i .. "Tab"]
+        if tab then
+            ApplyTabAlpha(tab)
+        end
+    end
+end
+
 function ns.StyleTab(tab)
     if not tab or not ChatTabsStylerDB or isRestoringDefault then
         return
@@ -448,11 +515,7 @@ function ns.StyleTab(tab)
     end
 
     -- Alpha handling (including mouseover-only mode with fade delay)
-    local targetAlpha = selected and db.activeAlpha or db.inactiveAlpha
-    if db.hoverOnly then
-        targetAlpha = targetAlpha * hoverFadeFactor
-    end
-    tab:SetAlpha(targetAlpha)
+    ApplyTabAlpha(tab)
 
     if not db.useCustomStyle then
         SetBlizzardTabTexturesAlpha(tab, 1)
@@ -717,7 +780,7 @@ function ns.UpdateHoverWatcher()
 
     if ChatTabsStylerDB and ChatTabsStylerDB.addonEnabled ~= false and ChatTabsStylerDB.hoverOnly and C_Timer and C_Timer.NewTicker then
         local hoveredNow = CheckAnyChatHovered()
-        lastHoveredTime = GetTime()
+        lastHoveredTime = hoveredNow and GetTime() or 0
         hoverFadeFactor = hoveredNow and 1.0 or 0.0
         hoverTicker = C_Timer.NewTicker(0.05, function()
             local db = ChatTabsStylerDB
@@ -738,7 +801,7 @@ function ns.UpdateHoverWatcher()
                 hoverFadeFactor = math.max(0.0, hoverFadeFactor - 0.15)
             end
             if hoverFadeFactor ~= prevFactor then
-                ns.StyleAllTabs()
+                ApplyAllTabsAlpha()
             end
         end)
     else
@@ -832,7 +895,29 @@ local function SetupHooks()
             if chatFrame and chatFrame.GetID then
                 local tab = _G["ChatFrame" .. chatFrame:GetID() .. "Tab"]
                 if tab then
-                    ns.StyleTab(tab)
+                    ApplyTabAlpha(tab)
+                end
+            end
+        end)
+    end
+
+    if FCF_FadeInChatFrame then
+        hooksecurefunc("FCF_FadeInChatFrame", function(chatFrame)
+            if chatFrame and chatFrame.GetID then
+                local tab = _G["ChatFrame" .. chatFrame:GetID() .. "Tab"]
+                if tab then
+                    ApplyTabAlpha(tab)
+                end
+            end
+        end)
+    end
+
+    if FCF_FadeOutChatFrame then
+        hooksecurefunc("FCF_FadeOutChatFrame", function(chatFrame)
+            if chatFrame and chatFrame.GetID then
+                local tab = _G["ChatFrame" .. chatFrame:GetID() .. "Tab"]
+                if tab then
+                    ApplyTabAlpha(tab)
                 end
             end
         end)

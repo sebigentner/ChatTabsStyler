@@ -79,10 +79,10 @@ local function CreateSectionHeader(parent, text, x, y)
     local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     label:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     label:SetText(text)
-    label:SetTextColor(0.25, 0.78, 1.0)
+    label:SetTextColor(1.0, 0.82, 0.0)
 
     local line = parent:CreateTexture(nil, "ARTWORK")
-    line:SetColorTexture(0.25, 0.78, 1.0, 0.28)
+    line:SetColorTexture(0.75, 0.58, 0.22, 0.45)
     line:SetHeight(1)
     line:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -4)
     line:SetPoint("RIGHT", parent, "RIGHT", -24, 0)
@@ -270,8 +270,8 @@ local function CreateDropdown(parent, labelText, dbKey, itemsOrProvider, x, y)
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = 1,
     })
-    btn:SetBackdropColor(0.08, 0.09, 0.12, 0.95)
-    btn:SetBackdropBorderColor(0.35, 0.38, 0.45, 0.9)
+    btn:SetBackdropColor(0.09, 0.08, 0.07, 0.95)
+    btn:SetBackdropBorderColor(0.45, 0.38, 0.26, 0.9)
 
     local btnText = btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     btnText:SetPoint("LEFT", btn, "LEFT", 8, 0)
@@ -291,8 +291,8 @@ local function CreateDropdown(parent, labelText, dbKey, itemsOrProvider, x, y)
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = 1,
     })
-    menu:SetBackdropColor(0.07, 0.08, 0.11, 0.98)
-    menu:SetBackdropBorderColor(0.35, 0.55, 0.85, 0.9)
+    menu:SetBackdropColor(0.08, 0.07, 0.06, 0.98)
+    menu:SetBackdropBorderColor(0.75, 0.58, 0.22, 0.95)
     menu:Hide()
 
     local scroll = CreateFrame("ScrollFrame", nil, menu, "UIPanelScrollFrameTemplate")
@@ -350,7 +350,7 @@ local function CreateDropdown(parent, labelText, dbKey, itemsOrProvider, x, y)
                 row:SetHeight(20)
                 local hl = row:CreateTexture(nil, "HIGHLIGHT")
                 hl:SetAllPoints()
-                hl:SetColorTexture(0.25, 0.55, 0.85, 0.35)
+                hl:SetColorTexture(0.75, 0.58, 0.22, 0.30)
                 row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
                 row.text:SetPoint("LEFT", row, "LEFT", 6, 0)
                 row.text:SetPoint("RIGHT", row, "RIGHT", -4, 0)
@@ -413,7 +413,7 @@ function ns.CreateOptionsPanel()
 
     local tabBar = CreateFrame("Frame", nil, panel)
     tabBar:SetPoint("TOPLEFT", subtitle, "BOTTOMLEFT", 0, -10)
-    tabBar:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -16, -54)
+    tabBar:SetPoint("RIGHT", panel, "RIGHT", -16, 0)
     tabBar:SetHeight(26)
 
     local tabBarLine = panel:CreateTexture(nil, "ARTWORK")
@@ -522,11 +522,12 @@ function ns.CreateOptionsPanel()
     -- =========================================================================
     -- TAB 1: Presets & Look
     -- =========================================================================
+    local COL2 = 265
     local p1 = pages[1]
     local y = -4
 
     CreateSectionHeader(p1, L.SECTION_PRESETS, 0, y)
-    y = y - 28
+    y = y - 30
 
     local presetDefs = {
         { key = "MODERN_FLAT", label = L.PRESET_MODERN_FLAT },
@@ -534,16 +535,210 @@ function ns.CreateOptionsPanel()
         { key = "GLASS", label = L.PRESET_GLASS },
         { key = "CLASS", label = L.PRESET_CLASS },
         { key = "SHADOW", label = L.PRESET_SHADOW },
+        { key = "CLEAN", label = L.PRESET_CLEAN or "Clean" },
     }
+    local previewBox, UpdatePresetPreview
+
+    local function GetPreviewClassColor()
+        local _, classFile = UnitClass("player")
+        local cc = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
+        if cc then
+            return cc.r, cc.g, cc.b
+        end
+        return 0.25, 0.78, 1.0
+    end
+
+    local function ApplyPresetStyleToButton(btn, cfg)
+        local base = ChatTabsStylerDB or {}
+        local function val(k)
+            if cfg and cfg[k] ~= nil then return cfg[k] end
+            return base[k]
+        end
+
+        local useCustom = val("useCustomStyle") ~= false
+        local corner = val("cornerStyle") or "SHARP"
+        local showBg = val("showBackground") ~= false
+        local showBorder = val("showBorder") == true
+        local borderSize = val("borderSize") or 1
+        local tabShadow = val("tabShadow") == true
+        local indStyle = val("indicatorStyle") or "BOTTOM"
+        local indHeight = val("indicatorHeight") or 2
+        local useClassAccent = val("useClassAccent") == true
+        local useClassText = val("useClassText") == true
+        local fontOutline = val("fontOutline") or ""
+        local fontShadow = val("fontShadow") ~= false
+
+        local fontPath = btn.label:GetFont()
+        if fontPath then
+            btn.label:SetFont(fontPath, 11, fontOutline)
+        end
+        if fontShadow then
+            btn.label:SetShadowOffset(1, -1)
+            btn.label:SetShadowColor(0, 0, 0, 0.9)
+        else
+            btn.label:SetShadowOffset(0, 0)
+        end
+
+        local tw = btn.label:GetStringWidth() or 60
+        btn:SetSize(math.max(88, math.ceil(tw) + 26), 26)
+
+        if not useCustom then
+            btn:SetBackdrop({
+                bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+                edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                edgeSize = 10,
+                insets = { left = 2, right = 2, top = 2, bottom = 2 },
+            })
+            btn:SetBackdropColor(0.12, 0.12, 0.14, 0.88)
+            btn:SetBackdropBorderColor(0.5, 0.5, 0.5, 0.85)
+            btn.shadow:Hide()
+            btn.indicator:Hide()
+            btn.label:SetTextColor(1, 0.82, 0, 1)
+            btn.normalBg = { r = 0.12, g = 0.12, b = 0.14, a = 0.88 }
+            btn.hoverBg = { r = 0.18, g = 0.18, b = 0.22, a = 0.95 }
+            btn.normalText = { r = 1, g = 0.82, b = 0, a = 1 }
+            btn.hoverText = { r = 1, g = 1, b = 1, a = 1 }
+            return
+        end
+
+        local bgFile = showBg and ((corner == "SOFT") and "Interface\\ChatFrame\\ChatFrameBackground" or "Interface\\Buttons\\WHITE8x8") or nil
+        local edgeFile = nil
+        local edgeSize = 0
+        local insets = { left = 0, right = 0, top = 0, bottom = 0 }
+        if showBorder then
+            if corner == "SOFT" then
+                edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border"
+                edgeSize = math.max(8, borderSize * 6)
+                insets = { left = 2, right = 2, top = 2, bottom = 2 }
+            else
+                edgeFile = "Interface\\Buttons\\WHITE8x8"
+                edgeSize = math.max(1, borderSize)
+            end
+        end
+        btn:SetBackdrop({
+            bgFile = bgFile,
+            edgeFile = edgeFile,
+            tile = false,
+            tileSize = 0,
+            edgeSize = edgeSize,
+            insets = insets,
+        })
+
+        local activeBg = val("activeBgColor") or { r = 0.08, g = 0.10, b = 0.14, a = 0.88 }
+        local hoverBg = val("hoverBgColor") or activeBg
+        btn.normalBg = showBg and activeBg or nil
+        btn.hoverBg = showBg and hoverBg or nil
+        if showBg then
+            btn:SetBackdropColor(activeBg.r, activeBg.g, activeBg.b, activeBg.a or 1)
+        end
+
+        if tabShadow then btn.shadow:Show() else btn.shadow:Hide() end
+
+        if showBorder then
+            local bc = val("activeBorderColor")
+            if useClassAccent then
+                local cr, cg, cb = GetPreviewClassColor()
+                btn:SetBackdropBorderColor(cr, cg, cb, (bc and bc.a) or 1)
+            elseif bc then
+                btn:SetBackdropBorderColor(bc.r, bc.g, bc.b, bc.a or 1)
+            end
+        end
+
+        if indStyle ~= "NONE" then
+            local ic = val("indicatorColor")
+            local ir, ig, ib, ia = (ic and ic.r) or 0.25, (ic and ic.g) or 0.78, (ic and ic.b) or 1.0, (ic and ic.a) or 1.0
+            if useClassAccent then
+                ir, ig, ib = GetPreviewClassColor()
+                ia = 1.0
+            end
+            btn.indicator:SetColorTexture(ir, ig, ib, ia)
+            btn.indicator:ClearAllPoints()
+            local insetX = (corner == "SOFT" and showBorder) and 3 or (showBorder and borderSize or 0)
+            if indStyle == "TOP" then
+                btn.indicator:SetPoint("TOPLEFT", btn, "TOPLEFT", insetX, -insetX)
+                btn.indicator:SetPoint("TOPRIGHT", btn, "TOPRIGHT", -insetX, -insetX)
+            else
+                btn.indicator:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", insetX, insetX)
+                btn.indicator:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -insetX, insetX)
+            end
+            btn.indicator:SetHeight(math.min(4, indHeight))
+            btn.indicator:Show()
+        else
+            btn.indicator:Hide()
+        end
+
+        local activeText
+        if useClassText then
+            local cr, cg, cb = GetPreviewClassColor()
+            activeText = { r = cr, g = cg, b = cb, a = 1 }
+        else
+            activeText = val("activeTextColor") or { r = 1, g = 1, b = 1, a = 1 }
+        end
+        local hoverText = val("hoverTextColor") or activeText
+        btn.normalText = activeText
+        btn.hoverText = hoverText
+        btn.label:SetTextColor(activeText.r, activeText.g, activeText.b, activeText.a or 1)
+    end
+
+    local function CreatePresetTabButton(parent, labelText, cfgProvider, previewName, onClick)
+        local btn = CreateFrame("Button", nil, parent, template)
+        btn.shadow = btn:CreateTexture(nil, "BACKGROUND", nil, -2)
+        btn.shadow:SetPoint("TOPLEFT", btn, "TOPLEFT", -2, 1)
+        btn.shadow:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", 3, -3)
+        btn.shadow:SetColorTexture(0, 0, 0, 0.55)
+        btn.shadow:Hide()
+
+        btn.indicator = btn:CreateTexture(nil, "OVERLAY")
+        btn.label = btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        btn.label:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        btn.label:SetText(labelText)
+
+        btn.previewName = previewName
+        btn.cfgProvider = cfgProvider
+
+        ApplyPresetStyleToButton(btn, cfgProvider(btn))
+
+        btn:SetScript("OnClick", function(self)
+            CloseActiveDropdown()
+            onClick(self)
+        end)
+        btn:SetScript("OnEnter", function(self)
+            if self.hoverBg then
+                self:SetBackdropColor(self.hoverBg.r, self.hoverBg.g, self.hoverBg.b, self.hoverBg.a or 1)
+            end
+            if self.hoverText then
+                self.label:SetTextColor(self.hoverText.r, self.hoverText.g, self.hoverText.b, self.hoverText.a or 1)
+            end
+            local cfg = self.cfgProvider and self.cfgProvider(self)
+            if UpdatePresetPreview and cfg then
+                UpdatePresetPreview(cfg, self.previewName)
+            end
+        end)
+        btn:SetScript("OnLeave", function(self)
+            if self.normalBg then
+                self:SetBackdropColor(self.normalBg.r, self.normalBg.g, self.normalBg.b, self.normalBg.a or 1)
+            end
+            if self.normalText then
+                self.label:SetTextColor(self.normalText.r, self.normalText.g, self.normalText.b, self.normalText.a or 1)
+            end
+            if UpdatePresetPreview and ChatTabsStylerDB then
+                UpdatePresetPreview(ChatTabsStylerDB, L.PREVIEW_CURRENT or "Current")
+            end
+        end)
+        return btn
+    end
+
     local px = 0
     for _, p in ipairs(presetDefs) do
-        local b = CreateDynamicButton(p1, p.label, function()
+        local b = CreatePresetTabButton(p1, p.label, function()
+            return ns.PRESETS and ns.PRESETS[p.key]
+        end, p.label, function()
             ns.ApplyPreset(p.key)
             ns.RefreshOptionsUI()
         end)
         if px + b:GetWidth() > 540 then
             px = 0
-            y = y - 30
+            y = y - 32
         end
         b:SetPoint("TOPLEFT", p1, "TOPLEFT", px, y)
         px = px + b:GetWidth() + 8
@@ -553,7 +748,7 @@ function ns.CreateOptionsPanel()
 
     local customGridButtons = {}
     local belowPresets = CreateFrame("Frame", nil, p1)
-    belowPresets:SetSize(560, 320)
+    belowPresets:SetSize(560, 380)
     local belowPresetsHeight = 0
 
     local function LayoutCustomPresetGrid(names, onSelect)
@@ -565,26 +760,36 @@ function ns.CreateOptionsPanel()
         for idx, pname in ipairs(names) do
             local cb = customGridButtons[idx]
             if not cb then
-                cb = CreateDynamicButton(p1, pname, function() end)
+                cb = CreatePresetTabButton(p1, pname, function(selfBtn)
+                    local key = selfBtn and selfBtn.previewName or pname
+                    return ChatTabsStylerDB and ChatTabsStylerDB.customPresets and ChatTabsStylerDB.customPresets[key]
+                end, pname, function(selfBtn)
+                    onSelect(selfBtn and selfBtn.previewName or pname)
+                end)
                 customGridButtons[idx] = cb
             else
-                cb:SetText(pname)
-                local tw = cb:GetFontString():GetStringWidth() or 60
-                cb:SetSize(math.max(88, tw + 24), 24)
+                cb.previewName = pname
+                cb.label:SetText(pname)
+                cb.cfgProvider = function(selfBtn)
+                    local key = selfBtn and selfBtn.previewName or pname
+                    return ChatTabsStylerDB and ChatTabsStylerDB.customPresets and ChatTabsStylerDB.customPresets[key]
+                end
+                cb:SetScript("OnClick", function(selfBtn)
+                    CloseActiveDropdown()
+                    onSelect(selfBtn and selfBtn.previewName or pname)
+                end)
+                ApplyPresetStyleToButton(cb, cb.cfgProvider(cb))
             end
-            cb:SetScript("OnClick", function()
-                onSelect(pname)
-            end)
             if cx + cb:GetWidth() > 540 then
                 cx = 0
-                cy = cy - 30
+                cy = cy - 32
             end
             cb:ClearAllPoints()
             cb:SetPoint("TOPLEFT", p1, "TOPLEFT", cx, cy)
             cb:Show()
             cx = cx + cb:GetWidth() + 8
         end
-        local gridBottomY = cy - 34
+        local gridBottomY = cy - 38
         belowPresets:ClearAllPoints()
         belowPresets:SetPoint("TOPLEFT", p1, "TOPLEFT", 0, gridBottomY)
         pageHeights[1] = math.abs(gridBottomY) + belowPresetsHeight + 20
@@ -594,6 +799,208 @@ function ns.CreateOptionsPanel()
     end
 
     y = 0
+
+    -- Live Preset Preview Strip
+    previewBox = CreateFrame("Frame", nil, belowPresets, template)
+    previewBox:SetSize(536, 50)
+    previewBox:SetPoint("TOPLEFT", belowPresets, "TOPLEFT", 0, y)
+    previewBox:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        edgeSize = 1,
+    })
+    previewBox:SetBackdropColor(0.03, 0.04, 0.06, 0.92)
+    previewBox:SetBackdropBorderColor(0.45, 0.38, 0.26, 0.75)
+
+    local previewTitle = previewBox:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    previewTitle:SetPoint("TOPRIGHT", previewBox, "TOPRIGHT", -10, -6)
+    previewTitle:SetTextColor(0.85, 0.76, 0.55)
+
+    local previewBottomLine = previewBox:CreateTexture(nil, "ARTWORK")
+    previewBottomLine:SetColorTexture(0.25, 0.25, 0.30, 0.55)
+    previewBottomLine:SetHeight(1)
+    previewBottomLine:SetPoint("BOTTOMLEFT", previewBox, "BOTTOMLEFT", 10, 8)
+    previewBottomLine:SetPoint("BOTTOMRIGHT", previewBox, "BOTTOMRIGHT", -10, 8)
+
+    local previewTabs = {}
+    local previewLabels = {
+        { text = L.PREVIEW_TAB_GENERAL or "General", state = "active" },
+        { text = L.PREVIEW_TAB_COMBAT or "Combat Log", state = "hover" },
+        { text = L.PREVIEW_TAB_WHISPER or "Whisper", state = "inactive" },
+    }
+    for idx, info in ipairs(previewLabels) do
+        local pt = CreateFrame("Frame", nil, previewBox, template)
+        pt:SetHeight(24)
+        pt.state = info.state
+        pt.shadow = pt:CreateTexture(nil, "BACKGROUND", nil, -2)
+        pt.shadow:SetPoint("TOPLEFT", pt, "TOPLEFT", -2, 1)
+        pt.shadow:SetPoint("BOTTOMRIGHT", pt, "BOTTOMRIGHT", 3, -3)
+        pt.shadow:SetColorTexture(0, 0, 0, 0.55)
+        pt.shadow:Hide()
+        pt.indicator = pt:CreateTexture(nil, "OVERLAY")
+        pt.text = pt:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        pt.text:SetText(info.text)
+        pt.text:SetPoint("CENTER", pt, "CENTER", 0, 0)
+        previewTabs[idx] = pt
+    end
+
+    UpdatePresetPreview = function(cfg, presetLabel)
+        if not cfg then return end
+        local base = ChatTabsStylerDB or {}
+        local function val(k)
+            if cfg[k] ~= nil then return cfg[k] end
+            return base[k]
+        end
+
+        previewTitle:SetText(string.format("%s: %s", L.PREVIEW_LABEL or "Preview", presetLabel or (L.PREVIEW_CURRENT or "Current")))
+
+        local useCustom = val("useCustomStyle") ~= false
+        local corner = val("cornerStyle") or "SHARP"
+        local showBg = val("showBackground") ~= false
+        local showBorder = val("showBorder") == true
+        local borderSize = val("borderSize") or 1
+        local tabShadow = val("tabShadow") == true
+        local indStyle = val("indicatorStyle") or "BOTTOM"
+        local indHeight = val("indicatorHeight") or 2
+        local useClassAccent = val("useClassAccent") == true
+        local useClassText = val("useClassText") == true
+        local fontOutline = val("fontOutline") or ""
+        local fontShadow = val("fontShadow") ~= false
+        local spacing = math.max(-2, math.min(14, val("tabSpacing") or 2))
+
+        local prevPt = nil
+        for _, pt in ipairs(previewTabs) do
+            local selected = (pt.state == "active")
+            local hovered = (pt.state == "hover")
+
+            local alpha = selected and (val("activeAlpha") or 1.0) or (val("inactiveAlpha") or 0.75)
+            pt:SetAlpha(alpha)
+
+            local fontPath, _, _ = pt.text:GetFont()
+            if fontPath then
+                pt.text:SetFont(fontPath, 11, fontOutline)
+            end
+            if fontShadow then
+                pt.text:SetShadowOffset(1, -1)
+                pt.text:SetShadowColor(0, 0, 0, 0.9)
+            else
+                pt.text:SetShadowOffset(0, 0)
+            end
+
+            local tw = pt.text:GetStringWidth() or 50
+            pt:SetSize(math.max(64, math.ceil(tw) + 20), 24)
+            pt:ClearAllPoints()
+            if prevPt then
+                pt:SetPoint("BOTTOMLEFT", prevPt, "BOTTOMRIGHT", spacing, 0)
+            else
+                pt:SetPoint("BOTTOMLEFT", previewBox, "BOTTOMLEFT", 12, 9)
+            end
+            prevPt = pt
+
+            if not useCustom then
+                pt:SetBackdrop({
+                    bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+                    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                    edgeSize = 10,
+                    insets = { left = 2, right = 2, top = 2, bottom = 2 },
+                })
+                pt:SetBackdropColor(0.12, 0.12, 0.14, selected and 0.85 or 0.45)
+                pt:SetBackdropBorderColor(0.5, 0.5, 0.5, selected and 0.9 or 0.4)
+                pt.shadow:Hide()
+                pt.indicator:Hide()
+                pt.text:SetTextColor(1, selected and 0.82 or 1, selected and 0 or 1, 1)
+            else
+                local bgFile = showBg and ((corner == "SOFT") and "Interface\\ChatFrame\\ChatFrameBackground" or "Interface\\Buttons\\WHITE8x8") or nil
+                local edgeFile = nil
+                local edgeSize = 0
+                local insets = { left = 0, right = 0, top = 0, bottom = 0 }
+                if showBorder then
+                    if corner == "SOFT" then
+                        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border"
+                        edgeSize = math.max(8, borderSize * 6)
+                        insets = { left = 2, right = 2, top = 2, bottom = 2 }
+                    else
+                        edgeFile = "Interface\\Buttons\\WHITE8x8"
+                        edgeSize = math.max(1, borderSize)
+                    end
+                end
+                pt:SetBackdrop({
+                    bgFile = bgFile,
+                    edgeFile = edgeFile,
+                    tile = false,
+                    tileSize = 0,
+                    edgeSize = edgeSize,
+                    insets = insets,
+                })
+
+                if showBg then
+                    local bg = selected and val("activeBgColor") or (hovered and val("hoverBgColor") or val("inactiveBgColor"))
+                    if bg then
+                        pt:SetBackdropColor(bg.r, bg.g, bg.b, bg.a or 1)
+                    end
+                end
+
+                if tabShadow then pt.shadow:Show() else pt.shadow:Hide() end
+
+                if showBorder then
+                    local bc = selected and val("activeBorderColor") or val("inactiveBorderColor")
+                    if selected and useClassAccent then
+                        local cr, cg, cb = GetPreviewClassColor()
+                        pt:SetBackdropBorderColor(cr, cg, cb, (bc and bc.a) or 1)
+                    elseif bc then
+                        pt:SetBackdropBorderColor(bc.r, bc.g, bc.b, bc.a or 1)
+                    end
+                end
+
+                if selected and indStyle ~= "NONE" then
+                    local ic = val("indicatorColor")
+                    local ir, ig, ib, ia = (ic and ic.r) or 0.25, (ic and ic.g) or 0.78, (ic and ic.b) or 1.0, (ic and ic.a) or 1.0
+                    if useClassAccent then
+                        ir, ig, ib = GetPreviewClassColor()
+                        ia = 1.0
+                    end
+                    pt.indicator:SetColorTexture(ir, ig, ib, ia)
+                    pt.indicator:ClearAllPoints()
+                    local insetX = (corner == "SOFT" and showBorder) and 3 or (showBorder and borderSize or 0)
+                    if indStyle == "TOP" then
+                        pt.indicator:SetPoint("TOPLEFT", pt, "TOPLEFT", insetX, -insetX)
+                        pt.indicator:SetPoint("TOPRIGHT", pt, "TOPRIGHT", -insetX, -insetX)
+                    else
+                        pt.indicator:SetPoint("BOTTOMLEFT", pt, "BOTTOMLEFT", insetX, insetX)
+                        pt.indicator:SetPoint("BOTTOMRIGHT", pt, "BOTTOMRIGHT", -insetX, insetX)
+                    end
+                    pt.indicator:SetHeight(math.min(4, indHeight))
+                    pt.indicator:Show()
+                else
+                    pt.indicator:Hide()
+                end
+
+                if selected then
+                    if useClassText then
+                        local cr, cg, cb = GetPreviewClassColor()
+                        pt.text:SetTextColor(cr, cg, cb, 1)
+                    else
+                        local tc = val("activeTextColor")
+                        if tc then pt.text:SetTextColor(tc.r, tc.g, tc.b, tc.a or 1) end
+                    end
+                elseif hovered then
+                    local tc = val("hoverTextColor")
+                    if tc then pt.text:SetTextColor(tc.r, tc.g, tc.b, tc.a or 1) end
+                else
+                    local tc = val("inactiveTextColor")
+                    if tc then pt.text:SetTextColor(tc.r, tc.g, tc.b, tc.a or 1) end
+                end
+            end
+        end
+    end
+
+    table.insert(controlsToRefresh, function()
+        if ChatTabsStylerDB then
+            UpdatePresetPreview(ChatTabsStylerDB, L.PREVIEW_CURRENT or "Current")
+        end
+    end)
+
+    y = y - 60
 
     -- Custom Presets: Name input + Save/Update + Delete
     local nameLabel = belowPresets:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
@@ -654,37 +1061,37 @@ function ns.CreateOptionsPanel()
 
     table.insert(controlsToRefresh, RefreshCustomPresetUI)
 
-    y = y - 52
+    y = y - 54
 
     -- Appearance
     CreateSectionHeader(belowPresets, L.SECTION_APPEARANCE, 0, y)
-    y = y - 26
+    y = y - 30
     local cbUseCustom = CreateCheckbox(belowPresets, L.USE_CUSTOM_STYLE, "useCustomStyle", 0, y)
-    local cbShowBorder = CreateCheckbox(belowPresets, L.SHOW_BORDER, "showBorder", 250, y)
-    y = y - 28
+    local cbShowBorder = CreateCheckbox(belowPresets, L.SHOW_BORDER, "showBorder", COL2, y)
+    y = y - 30
     local cbShowBg = CreateCheckbox(belowPresets, L.SHOW_BACKGROUND, "showBackground", 0, y)
-    local cbTabShadow = CreateCheckbox(belowPresets, L.SHOW_TAB_SHADOW, "tabShadow", 250, y)
-    y = y - 34
+    local cbTabShadow = CreateCheckbox(belowPresets, L.SHOW_TAB_SHADOW, "tabShadow", COL2, y)
+    y = y - 36
 
     CreateDropdown(belowPresets, L.CORNER_STYLE, "cornerStyle", {
         { value = "SHARP", label = L.SHAPE_SHARP },
         { value = "SOFT", label = L.SHAPE_SOFT },
     }, 0, y)
-    local slBorderSize = CreateSlider(belowPresets, L.BORDER_SIZE, "borderSize", 1, 4, 1, false, 250, y - 14)
-    y = y - 58
+    local slBorderSize = CreateSlider(belowPresets, L.BORDER_SIZE, "borderSize", 1, 4, 1, false, COL2, y - 14)
+    y = y - 62
 
     -- Indicator
     CreateSectionHeader(belowPresets, L.SECTION_INDICATOR, 0, y)
-    y = y - 26
+    y = y - 30
     CreateDropdown(belowPresets, L.INDICATOR_STYLE, "indicatorStyle", {
         { value = "BOTTOM", label = L.INDICATOR_BOTTOM },
         { value = "TOP", label = L.INDICATOR_TOP },
         { value = "NONE", label = L.INDICATOR_NONE },
     }, 0, y)
-    local slIndicatorHeight = CreateSlider(belowPresets, L.INDICATOR_HEIGHT, "indicatorHeight", 1, 6, 1, false, 250, y - 14)
-    y = y - 54
+    local slIndicatorHeight = CreateSlider(belowPresets, L.INDICATOR_HEIGHT, "indicatorHeight", 1, 6, 1, false, COL2, y - 14)
+    y = y - 56
     local cbUseClassAccent = CreateCheckbox(belowPresets, L.USE_CLASS_ACCENT, "useClassAccent", 0, y)
-    y = y - 30
+    y = y - 36
 
     belowPresetsHeight = math.abs(y) + 16
     belowPresets:SetHeight(belowPresetsHeight)
@@ -696,22 +1103,22 @@ function ns.CreateOptionsPanel()
     local y2 = -4
 
     CreateSectionHeader(p2, L.SECTION_SPACING, 0, y2)
-    y2 = y2 - 34
+    y2 = y2 - 42
     local slTabHeight = CreateSlider(p2, L.TAB_HEIGHT, "tabHeight", 16, 40, 1, false, 0, y2)
-    local slTabMinWidth = CreateSlider(p2, L.TAB_MIN_WIDTH, "tabMinWidth", 24, 140, 2, false, 250, y2)
-    y2 = y2 - 48
+    local slTabMinWidth = CreateSlider(p2, L.TAB_MIN_WIDTH, "tabMinWidth", 24, 140, 2, false, COL2, y2)
+    y2 = y2 - 56
     local slTabSpacing = CreateSlider(p2, L.TAB_SPACING, "tabSpacing", -4, 20, 1, false, 0, y2)
-    local slTextOffsetY = CreateSlider(p2, L.TEXT_OFFSET_Y, "textOffsetY", -8, 8, 1, false, 250, y2)
-    y2 = y2 - 48
+    local slTextOffsetY = CreateSlider(p2, L.TEXT_OFFSET_Y, "textOffsetY", -8, 8, 1, false, COL2, y2)
+    y2 = y2 - 56
     local slPadLeft = CreateSlider(p2, L.PADDING_LEFT, "paddingLeft", 0, 30, 1, false, 0, y2)
-    local slPadRight = CreateSlider(p2, L.PADDING_RIGHT, "paddingRight", 0, 30, 1, false, 250, y2)
-    y2 = y2 - 48
+    local slPadRight = CreateSlider(p2, L.PADDING_RIGHT, "paddingRight", 0, 30, 1, false, COL2, y2)
+    y2 = y2 - 56
     local slMarginTop = CreateSlider(p2, L.MARGIN_TOP, "marginTop", 0, 12, 1, false, 0, y2)
-    local slMarginBottom = CreateSlider(p2, L.MARGIN_BOTTOM, "marginBottom", 0, 12, 1, false, 250, y2)
-    y2 = y2 - 48
+    local slMarginBottom = CreateSlider(p2, L.MARGIN_BOTTOM, "marginBottom", 0, 12, 1, false, COL2, y2)
+    y2 = y2 - 56
     local slMarginLeft = CreateSlider(p2, L.MARGIN_LEFT, "marginLeft", 0, 12, 1, false, 0, y2)
-    local slMarginRight = CreateSlider(p2, L.MARGIN_RIGHT, "marginRight", 0, 12, 1, false, 250, y2)
-    y2 = y2 - 40
+    local slMarginRight = CreateSlider(p2, L.MARGIN_RIGHT, "marginRight", 0, 12, 1, false, COL2, y2)
+    y2 = y2 - 44
     pageHeights[2] = math.abs(y2) + 20
 
     -- =========================================================================
@@ -721,7 +1128,7 @@ function ns.CreateOptionsPanel()
     local y3 = -4
 
     CreateSectionHeader(p3, L.SECTION_FONT, 0, y3)
-    y3 = y3 - 26
+    y3 = y3 - 30
     CreateDropdown(p3, L.FONT_FACE, "fontKey", function()
         local items = {}
         for _, f in ipairs(ns.GetAvailableFonts()) do
@@ -733,12 +1140,12 @@ function ns.CreateOptionsPanel()
         { value = "", label = L.OUTLINE_NONE },
         { value = "OUTLINE", label = L.OUTLINE_THIN },
         { value = "THICKOUTLINE", label = L.OUTLINE_THICK },
-    }, 250, y3)
-    y3 = y3 - 58
+    }, COL2, y3)
+    y3 = y3 - 60
 
     CreateSlider(p3, L.FONT_SIZE, "fontSize", 8, 22, 1, false, 0, y3 - 10)
-    CreateCheckbox(p3, L.FONT_SHADOW, "fontShadow", 250, y3 - 6)
-    y3 = y3 - 48
+    CreateCheckbox(p3, L.FONT_SHADOW, "fontShadow", COL2, y3 - 6)
+    y3 = y3 - 54
 
     local alignLabel = p3:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     alignLabel:SetPoint("TOPLEFT", p3, "TOPLEFT", 0, y3)
@@ -774,25 +1181,25 @@ function ns.CreateOptionsPanel()
     end
     table.insert(controlsToRefresh, RefreshAlignButtons)
 
-    y3 = y3 - 50
+    y3 = y3 - 56
 
     CreateSectionHeader(p3, L.SECTION_COLORS, 0, y3)
-    y3 = y3 - 28
+    y3 = y3 - 30
     local swActiveBg = CreateColorSwatch(p3, L.COLOR_ACTIVE_BG, "activeBgColor", 0, y3)
-    local swActiveText = CreateColorSwatch(p3, L.COLOR_ACTIVE_TEXT, "activeTextColor", 250, y3)
+    local swActiveText = CreateColorSwatch(p3, L.COLOR_ACTIVE_TEXT, "activeTextColor", COL2, y3)
     y3 = y3 - 28
     local swInactiveBg = CreateColorSwatch(p3, L.COLOR_INACTIVE_BG, "inactiveBgColor", 0, y3)
-    local swInactiveText = CreateColorSwatch(p3, L.COLOR_INACTIVE_TEXT, "inactiveTextColor", 250, y3)
+    local swInactiveText = CreateColorSwatch(p3, L.COLOR_INACTIVE_TEXT, "inactiveTextColor", COL2, y3)
     y3 = y3 - 28
     local swHoverBg = CreateColorSwatch(p3, L.COLOR_HOVER_BG, "hoverBgColor", 0, y3)
-    local swHoverText = CreateColorSwatch(p3, L.COLOR_HOVER_TEXT, "hoverTextColor", 250, y3)
+    local swHoverText = CreateColorSwatch(p3, L.COLOR_HOVER_TEXT, "hoverTextColor", COL2, y3)
     y3 = y3 - 28
     local swActiveBorder = CreateColorSwatch(p3, L.COLOR_ACTIVE_BORDER, "activeBorderColor", 0, y3)
-    local swIndicator = CreateColorSwatch(p3, L.COLOR_INDICATOR, "indicatorColor", 250, y3)
+    local swIndicator = CreateColorSwatch(p3, L.COLOR_INDICATOR, "indicatorColor", COL2, y3)
     y3 = y3 - 28
     local swInactiveBorder = CreateColorSwatch(p3, L.COLOR_INACTIVE_BORDER, "inactiveBorderColor", 0, y3)
-    local cbUseClassText = CreateCheckbox(p3, L.USE_CLASS_TEXT, "useClassText", 250, y3)
-    y3 = y3 - 34
+    local cbUseClassText = CreateCheckbox(p3, L.USE_CLASS_TEXT, "useClassText", COL2, y3)
+    y3 = y3 - 36
     pageHeights[3] = math.abs(y3) + 20
 
     -- =========================================================================
@@ -804,24 +1211,24 @@ function ns.CreateOptionsPanel()
     local slActiveAlpha, slInactiveAlpha, cbHoverOnly, cbHideGlow, slFadeDelay, cbChatFade, slChatFadeTime
 
     CreateSectionHeader(p4, L.SECTION_BEHAVIOR, 0, y4)
-    y4 = y4 - 34
+    y4 = y4 - 42
     slActiveAlpha = CreateSlider(p4, L.ACTIVE_ALPHA, "activeAlpha", 0.1, 1.0, 0.05, true, 0, y4)
-    slInactiveAlpha = CreateSlider(p4, L.INACTIVE_ALPHA, "inactiveAlpha", 0.0, 1.0, 0.05, true, 250, y4)
-    y4 = y4 - 48
+    slInactiveAlpha = CreateSlider(p4, L.INACTIVE_ALPHA, "inactiveAlpha", 0.0, 1.0, 0.05, true, COL2, y4)
+    y4 = y4 - 44
     cbHoverOnly = CreateCheckbox(p4, L.HOVER_ONLY, "hoverOnly", 0, y4, function()
         ns.UpdateHoverWatcher()
     end)
-    cbHideGlow = CreateCheckbox(p4, L.HIDE_GLOW, "hideGlow", 250, y4)
-    y4 = y4 - 34
-    slFadeDelay = CreateSlider(p4, L.FADE_OUT_DELAY, "fadeOutDelay", 0.0, 10.0, 0.5, false, 0, y4 - 10)
-    cbChatFade = CreateCheckbox(p4, L.CHAT_FADE_ENABLED, "chatFadeEnabled", 250, y4 - 4, function()
+    cbHideGlow = CreateCheckbox(p4, L.HIDE_GLOW, "hideGlow", COL2, y4)
+    y4 = y4 - 46
+    slFadeDelay = CreateSlider(p4, L.FADE_OUT_DELAY, "fadeOutDelay", 0.0, 10.0, 0.5, false, 0, y4)
+    cbChatFade = CreateCheckbox(p4, L.CHAT_FADE_ENABLED, "chatFadeEnabled", COL2, y4 - 4, function()
         ns.ApplyChatFadeSettings()
     end)
-    y4 = y4 - 54
+    y4 = y4 - 56
     slChatFadeTime = CreateSlider(p4, L.CHAT_FADE_TIME, "chatFadeTime", 5, 300, 5, false, 0, y4, function()
         ns.ApplyChatFadeSettings()
     end)
-    y4 = y4 - 34
+    y4 = y4 - 44
     pageHeights[4] = math.abs(y4) + 20
 
     table.insert(controlsToRefresh, function()

@@ -10,7 +10,7 @@
 
 ### 1. ⚡ Clean Up Your UI Without Installing a Massive UI Suite
 Love the classic WoW frame feel, but hate how bulky and dated the default chat tabs look?  
-**With ChatTabsStyler:** Pick **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, or **Shadow** in one click — your chat tabs immediately look sharp and modern while keeping your native chat frame intact.
+**With ChatTabsStyler:** Pick **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, **Shadow**, or **Clean** in one click — your chat tabs immediately look sharp and modern while keeping your native chat frame intact.
 
 ### 2. 🔤 Make Tabs Readable at Any Resolution or Font Size
 Playing on a high-res monitor or using your favorite UI font? Default tabs clip or cram text when you bump the font size.  
@@ -27,7 +27,8 @@ During boss pulls or M+/raid encounters, bright chat tabs and lingering trade sp
 ### ✨ Instant Presets & Custom Themes
 ![ChatTabsStyler Presets Showcase](docs/hero-presets.jpg)
 
-- **⚡ 5 Built-in Presets:** **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, and **Shadow** (with outer drop shadow).
+- **⚡ 6 Built-in Presets:** **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, **Shadow**, and **Clean** (minimal dark active tab with clean typography).
+- **👀 Live Tab-Styled Buttons & Hover Preview:** Every preset button renders directly in its live tab look, paired with an interactive preview bar showing Active, Hover, and Inactive states on mouseover.
 - **💾 Custom Presets in Quick Grid:** Save your own look, update it anytime, and switch between custom presets directly from the **Quick Presets** grid.
 - **🎨 Full Color & Toggle Control:** Independently toggle **Tab Background**, **Tab Border**, and **Drop Shadow** on/off (dependent sliders disable automatically), and customize active, inactive, and hover colors with alpha.
 
