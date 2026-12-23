@@ -1,25 +1,66 @@
-# 🎨 ChatTabsStyler
+# 🎨 ChatTabsStyler (WoW Forever / Interface 16001)
 
-Give your World of Warcraft Forever chat tabs a clean, modern makeover — no bloated UI overhaul required! ✨
+> **Ditch the dated default Blizzard chat tabs without replacing your entire UI.** ChatTabsStyler gives your chat tabs a crisp, modern makeover in seconds — with instant presets, custom fonts, shadows, pixel-perfect spacing, and smart fade timers.
 
-Whether you're running raids, keeping an eye on Trade & Guild chat, or just tired of the dated default Blizzard tabs, **ChatTabsStyler** lets you restyle every chat tab in seconds with live previews, custom fonts, shadows, spacing, and your own saved presets.
-
----
-
-## 🌟 Why You'll Love It
-
-- **⚡ Instant Style Presets**: Switch between **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, **Shadow** (with outer drop shadow), or **Blizzard Default** in one click.
-- **💾 Custom Presets in Quick Grid**: Save, update, and delete your own tab themes — saved presets appear right in the Quick Presets grid for instant switching.
-- **🔤 Crisp Typography**: Pick from **Doris PP** (bundled!), **Friz Quadrata**, **Arial Narrow**, **Morpheus**, or **Skurri** — with custom size, outline, drop shadow, and **Left / Center / Right** alignment. Tabs automatically scale to fit larger text!
-- **🎨 Full Color & Toggle Control**: Toggle tab backgrounds, borders, and drop shadows on or off, and customize active, inactive, and hover colors (or match your **Class Color**).
-- **📐 Pixel-Perfect Spacing**: Fine-tune tab height, minimum width, spacing between tabs, left/right padding, vertical text offset, and outer margins (top/bottom/left/right).
-- **👀 Mouseover & Chat Fade Timers**: Fade tabs out after a configurable delay when not hovering, plus control the fade timer for chat messages themselves.
-- **🗂️ Clean Tabbed Settings UI**: Organized into 4 Warcraft-styled tabs (*Presets & Look*, *Spacing & Size*, *Font & Colors*, *Behavior & Fade*), accessible via `/cts`, `/chattabsstyler`, or the **Style Chat Tabs** button inside Blizzard's Chat Settings window.
-- **🌍 Localized**: Translated for all 11 official WoW client locales.
+![ChatTabsStyler Before and After](docs/hero-presets.jpg)
 
 ---
 
-## 💬 Commands
+## 🎯 Real Player Use Cases
+
+### 1. ⚡ Clean Up Your UI Without Installing a Massive UI Suite
+Love the classic WoW frame feel, but hate how bulky and dated the default chat tabs look?  
+**With ChatTabsStyler:** Pick **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, or **Shadow** in one click — your chat tabs immediately look sharp and modern while keeping your native chat frame intact.
+
+### 2. 🔤 Make Tabs Readable at Any Resolution or Font Size
+Playing on a high-res monitor or using a clean UI font like **Doris PP**? Default tabs clip or cram text when you bump the font size.  
+**With ChatTabsStyler:** Choose your font, size, outline, drop shadow, and **Left / Center / Right** alignment — tabs automatically scale in width and height so your labels never clip.
+
+### 3. 👀 Zero Clutter During Raids & Dungeons
+During boss pulls or M+/raid encounters, bright chat tabs and lingering trade spam steal screen space.  
+**With ChatTabsStyler:** Enable **Show Tabs Only on Mouseover** with a custom **Fade Out Delay**, and tune the **Chat Fade Timer** so tabs and old messages fade smoothly out of the way until you need them.
+
+---
+
+## 📸 Visual Walkthrough
+
+### ✨ Instant Presets & Custom Themes
+![ChatTabsStyler Presets Showcase](docs/hero-presets.jpg)
+
+- **⚡ 6 Built-in Presets:** **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, **Shadow** (with outer drop shadow), and **Blizzard Default**.
+- **💾 Custom Presets in Quick Grid:** Save your own look, update it anytime, and switch between custom presets directly from the **Quick Presets** grid.
+- **🎨 Full Color & Toggle Control:** Independently toggle **Tab Background**, **Tab Border**, and **Drop Shadow** on/off (dependent sliders disable automatically), and customize active, inactive, and hover colors with alpha.
+
+### 🗂️ Clean 4-Tab Warcraft Settings Panel (`/cts`)
+![ChatTabsStyler Tabbed Settings](docs/usecase-options.jpg)
+
+- **🏆 4 Organized Tabs:** **Presets & Look**, **Spacing & Size**, **Font & Colors**, and **Behavior & Fade** — styled with Warcraft gold-trimmed tabs.
+- **📐 Pixel-Perfect Spacing:** Tune **Tab Height**, **Minimum Width**, **Spacing Between Tabs**, **Padding Left/Right**, **Vertical Text Offset**, and **Outer Margins** (Top/Bottom/Left/Right).
+- **🔤 Bundled Fonts:** Includes **Doris PP** alongside WoW's built-in **Friz Quadrata**, **Arial Narrow**, **Morpheus**, and **Skurri**.
+- **🔗 Quick Access:** Open directly via `/cts` or the **Style Chat Tabs** button inside Blizzard's Chat Settings window.
+
+### ⏱️ Mouseover & Chat Message Fade Timers
+![ChatTabsStyler Fade Timers](docs/usecase-fade.jpg)
+
+- **🖱️ Mouseover Tab Fade:** Hide tabs when idle and fade them in on hover, with a configurable **Fade Out Delay** (`0.0`–`10.0`s).
+- **💬 Chat Fade Timer:** Toggle message fading on/off and set the exact **Chat Fade Timer** (`5`–`300`s) across all chat windows.
+- **🔔 Unread Glow Toggle:** Optionally hide the pulsing unread whisper/alert glow on inactive tabs.
+
+---
+
+## 💬 Slash Commands
 
 - `/cts` or `/chattabsstyler` — Open the ChatTabsStyler settings panel
-- `/cts reset` — Reset style settings to defaults (keeps your saved custom presets!)
+- `/cts reset` — Reset style settings to defaults (preserves your saved custom presets!)
+
+---
+
+## 📦 Installation
+
+1. Download the latest release ZIP and extract the `ChatTabsStyler` folder into your `Interface\AddOns\` directory.
+2. Open settings anytime with `/cts` or click **Style Chat Tabs** inside Blizzard's Chat Settings.
+3. Supported in all **11 official WoW client locales**.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
