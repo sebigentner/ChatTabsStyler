@@ -12,7 +12,7 @@
 ## Notes-zhCN: 使用现代主题、字体、颜色和悬停效果自定义您的魔兽世界聊天标签页。
 ## Notes-zhTW: 使用現代主題、字型、顏色和懸停效果自訂您的魔獸世界聊天分頁。
 ## Author: sebigentner
-## Version: 1.0.0
+## Version: 1.0.1
 ## SavedVariables: ChatTabsStylerDB
 ## OptionalDeps: LibSharedMedia-3.0
 ## Category-enUS: Chat & Communication

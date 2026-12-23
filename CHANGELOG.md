@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1
+- Added automatic font discovery via **LibSharedMedia-3.0** (`OptionalDeps: LibSharedMedia-3.0`) with a scrollable font dropdown.
+- Removed the **Blizzard Default** preset button from Quick Presets.
+- Updated `README.md` pitch and showcase graphics.
+
 ## v1.0.0
 - Initial release of **ChatTabsStyler** for WoW Forever (`16001`).
 - Organized settings into 4 Warcraft-styled tabs: **Presets & Look**, **Spacing & Size**, **Font & Colors**, and **Behavior & Fade**.
