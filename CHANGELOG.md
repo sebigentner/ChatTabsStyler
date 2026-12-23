@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.4
+- Keep unread whisper/alert tabs visible and glowing (`FCF_StartAlertFlash` / `FCF_StopAlertFlash`) even when `inactiveAlpha` is `0` or **Show Tabs Only on Mouseover** is enabled.
+
 ## v1.0.3
 - Added new built-in **Clean** preset (sharp, borderless dark active tab with `DORISPP` typography).
 - Styled **Quick Presets** and custom preset buttons as live-rendered chat tabs, and added an interactive **Live Preview** strip showing Active, Hover, and Inactive states on mouseover.

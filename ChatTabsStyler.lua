@@ -465,6 +465,21 @@ local function RestoreBlizzardTab(tab)
     end
 end
 
+local function IsTabAlerting(tab)
+    if not tab then
+        return false
+    end
+    if tab.alerting then
+        return true
+    end
+    local tabName = tab:GetName()
+    local glow = tab.glow or (tabName and _G[tabName .. "Glow"])
+    if glow and glow:IsShown() then
+        return true
+    end
+    return false
+end
+
 local function ApplyTabAlpha(tab)
     if not tab or not ChatTabsStylerDB or isRestoringDefault then
         return
@@ -474,9 +489,13 @@ local function ApplyTabAlpha(tab)
         return
     end
     local selected = IsTabSelected(tab)
+    local alerting = (not db.hideGlow) and IsTabAlerting(tab)
     local targetAlpha = selected and db.activeAlpha or db.inactiveAlpha
     if db.hoverOnly then
         targetAlpha = targetAlpha * hoverFadeFactor
+    end
+    if alerting then
+        targetAlpha = math.max(targetAlpha, math.max(0.85, db.activeAlpha or 1.0))
     end
     if UIFrameFadeRemoveFrame then
         UIFrameFadeRemoveFrame(tab)
@@ -914,6 +933,28 @@ local function SetupHooks()
 
     if FCF_FadeOutChatFrame then
         hooksecurefunc("FCF_FadeOutChatFrame", function(chatFrame)
+            if chatFrame and chatFrame.GetID then
+                local tab = _G["ChatFrame" .. chatFrame:GetID() .. "Tab"]
+                if tab then
+                    ApplyTabAlpha(tab)
+                end
+            end
+        end)
+    end
+
+    if FCF_StartAlertFlash then
+        hooksecurefunc("FCF_StartAlertFlash", function(chatFrame)
+            if chatFrame and chatFrame.GetID then
+                local tab = _G["ChatFrame" .. chatFrame:GetID() .. "Tab"]
+                if tab then
+                    ApplyTabAlpha(tab)
+                end
+            end
+        end)
+    end
+
+    if FCF_StopAlertFlash then
+        hooksecurefunc("FCF_StopAlertFlash", function(chatFrame)
             if chatFrame and chatFrame.GetID then
                 local tab = _G["ChatFrame" .. chatFrame:GetID() .. "Tab"]
                 if tab then
