@@ -1,13 +1,45 @@
 local addonName, ns = ...
 local L = ns.L
 
-ns.FONTS = {
+ns.BUILTIN_FONTS = {
     { key = "FRIZQT", name = "Friz Quadrata", path = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF" },
     { key = "ARIALN", name = "Arial Narrow", path = "Fonts\\ARIALN.TTF" },
     { key = "MORPHEUS", name = "Morpheus", path = "Fonts\\MORPHEUS.TTF" },
     { key = "SKURRI", name = "Skurri", path = "Fonts\\SKURRI.TTF" },
     { key = "DORISPP", name = "Doris PP", path = "Interface\\AddOns\\ChatTabsStyler\\Fonts\\DORISPP.TTF" },
 }
+
+function ns.GetAvailableFonts()
+    local list = {}
+    local seenNames = {}
+
+    for _, f in ipairs(ns.BUILTIN_FONTS) do
+        table.insert(list, { key = f.key, name = f.name, path = f.path })
+        seenNames[f.name:lower()] = true
+    end
+
+    local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+    if LSM and LSM.HashTable then
+        local fonts = LSM:HashTable("font")
+        local lsmEntries = {}
+        if type(fonts) == "table" then
+            for name, path in pairs(fonts) do
+                if type(name) == "string" and type(path) == "string" and not seenNames[name:lower()] then
+                    table.insert(lsmEntries, { key = name, name = name, path = path })
+                    seenNames[name:lower()] = true
+                end
+            end
+        end
+        table.sort(lsmEntries, function(a, b)
+            return a.name:lower() < b.name:lower()
+        end)
+        for _, entry in ipairs(lsmEntries) do
+            table.insert(list, entry)
+        end
+    end
+
+    return list
+end
 
 ns.DEFAULTS = {
     addonEnabled = true,
@@ -197,11 +229,6 @@ ns.PRESETS = {
         activeAlpha = 1.0,
         inactiveAlpha = 0.80,
     },
-    BLIZZARD = {
-        useCustomStyle = false,
-        activeAlpha = 1.0,
-        inactiveAlpha = 0.60,
-    },
 }
 
 local function DeepCopy(src)
@@ -245,9 +272,16 @@ local function GetClassColor()
 end
 
 local function GetFontPath(fontKey)
-    for _, fontInfo in ipairs(ns.FONTS) do
-        if fontInfo.key == fontKey then
+    for _, fontInfo in ipairs(ns.BUILTIN_FONTS) do
+        if fontInfo.key == fontKey or fontInfo.name == fontKey then
             return fontInfo.path
+        end
+    end
+    local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+    if LSM and LSM.Fetch and fontKey then
+        local path = LSM:Fetch("font", fontKey, true)
+        if path then
+            return path
         end
     end
     return STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"

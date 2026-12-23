@@ -14,6 +14,7 @@
 ## Author: sebigentner
 ## Version: 1.0.0
 ## SavedVariables: ChatTabsStylerDB
+## OptionalDeps: LibSharedMedia-3.0
 ## Category-enUS: Chat & Communication
 ## X-Category: Chat & Communication
 ## X-License: MIT

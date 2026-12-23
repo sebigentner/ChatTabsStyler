@@ -13,8 +13,8 @@ Love the classic WoW frame feel, but hate how bulky and dated the default chat t
 **With ChatTabsStyler:** Pick **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, or **Shadow** in one click — your chat tabs immediately look sharp and modern while keeping your native chat frame intact.
 
 ### 2. 🔤 Make Tabs Readable at Any Resolution or Font Size
-Playing on a high-res monitor or using a clean UI font like **Doris PP**? Default tabs clip or cram text when you bump the font size.  
-**With ChatTabsStyler:** Choose your font, size, outline, drop shadow, and **Left / Center / Right** alignment — tabs automatically scale in width and height so your labels never clip.
+Playing on a high-res monitor or using your favorite UI font? Default tabs clip or cram text when you bump the font size.  
+**With ChatTabsStyler:** Automatically discovers all available WoW and **LibSharedMedia-3.0** fonts, plus lets you set size, outline, drop shadow, and **Left / Center / Right** alignment — tabs automatically scale in width and height so your labels never clip.
 
 ### 3. 👀 Zero Clutter During Raids & Dungeons
 During boss pulls or M+/raid encounters, bright chat tabs and lingering trade spam steal screen space.  
@@ -27,7 +27,7 @@ During boss pulls or M+/raid encounters, bright chat tabs and lingering trade sp
 ### ✨ Instant Presets & Custom Themes
 ![ChatTabsStyler Presets Showcase](docs/hero-presets.jpg)
 
-- **⚡ 6 Built-in Presets:** **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, **Shadow** (with outer drop shadow), and **Blizzard Default**.
+- **⚡ 5 Built-in Presets:** **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, and **Shadow** (with outer drop shadow).
 - **💾 Custom Presets in Quick Grid:** Save your own look, update it anytime, and switch between custom presets directly from the **Quick Presets** grid.
 - **🎨 Full Color & Toggle Control:** Independently toggle **Tab Background**, **Tab Border**, and **Drop Shadow** on/off (dependent sliders disable automatically), and customize active, inactive, and hover colors with alpha.
 
@@ -36,7 +36,7 @@ During boss pulls or M+/raid encounters, bright chat tabs and lingering trade sp
 
 - **🏆 4 Organized Tabs:** **Presets & Look**, **Spacing & Size**, **Font & Colors**, and **Behavior & Fade** — styled with Warcraft gold-trimmed tabs.
 - **📐 Pixel-Perfect Spacing:** Tune **Tab Height**, **Minimum Width**, **Spacing Between Tabs**, **Padding Left/Right**, **Vertical Text Offset**, and **Outer Margins** (Top/Bottom/Left/Right).
-- **🔤 Bundled Fonts:** Includes **Doris PP** alongside WoW's built-in **Friz Quadrata**, **Arial Narrow**, **Morpheus**, and **Skurri**.
+- **🔤 All Available Fonts:** Automatically loads built-in WoW fonts, bundled fonts, and any fonts registered via **LibSharedMedia-3.0** from your other addons.
 - **🔗 Quick Access:** Open directly via `/cts` or the **Style Chat Tabs** button inside Blizzard's Chat Settings window.
 
 ### ⏱️ Mouseover & Chat Message Fade Timers

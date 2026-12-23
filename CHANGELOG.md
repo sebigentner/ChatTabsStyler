@@ -3,7 +3,7 @@
 ## v1.0.0
 - Initial release of **ChatTabsStyler** for WoW Forever (`16001`).
 - Organized settings into 4 Warcraft-styled tabs: **Presets & Look**, **Spacing & Size**, **Font & Colors**, and **Behavior & Fade**.
-- Added 6 built-in presets: **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, **Shadow**, and **Blizzard Default**.
+- Added 5 built-in presets: **Modern Flat**, **Minimalist**, **Frosted Glass**, **Class Accent**, and **Shadow**.
 - Added **Custom Presets**: save, update, and delete your own tab themes directly in the Quick Presets grid.
 - Added full typography controls: built-in WoW fonts + bundled **Doris PP**, font size, outline, drop shadow, and **Left / Center / Right** text alignment.
 - Added toggleable background, border, and drop shadow controls (automatically disabling dependent sliders and swatches when turned off), plus independent color pickers with alpha.

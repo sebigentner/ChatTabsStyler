@@ -252,7 +252,7 @@ local function CreateColorSwatch(parent, labelText, dbKey, x, y)
     return holder
 end
 
-local function CreateDropdown(parent, labelText, dbKey, items, x, y)
+local function CreateDropdown(parent, labelText, dbKey, itemsOrProvider, x, y)
     local holder = CreateFrame("Frame", nil, parent)
     holder:SetSize(210, 44)
     holder:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
@@ -286,7 +286,6 @@ local function CreateDropdown(parent, labelText, dbKey, items, x, y)
     menu:SetFrameStrata("DIALOG")
     menu:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -2)
     menu:SetWidth(200)
-    menu:SetHeight(#items * 22 + 8)
     menu:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -296,38 +295,81 @@ local function CreateDropdown(parent, labelText, dbKey, items, x, y)
     menu:SetBackdropBorderColor(0.35, 0.55, 0.85, 0.9)
     menu:Hide()
 
+    local scroll = CreateFrame("ScrollFrame", nil, menu, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", menu, "TOPLEFT", 4, -4)
+    scroll:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", -24, 4)
+
+    local menuContent = CreateFrame("Frame", nil, scroll)
+    menuContent:SetWidth(172)
+    scroll:SetScrollChild(menuContent)
+
+    local function GetItems()
+        if type(itemsOrProvider) == "function" then
+            return itemsOrProvider()
+        end
+        return itemsOrProvider
+    end
+
     local function UpdateText()
-        local current = ChatTabsStylerDB[dbKey]
+        local items = GetItems()
+        local current = ChatTabsStylerDB and ChatTabsStylerDB[dbKey]
         for _, item in ipairs(items) do
             if item.value == current then
                 btnText:SetText(item.label)
                 return
             end
         end
-        btnText:SetText(items[1] and items[1].label or "")
+        btnText:SetText((current and tostring(current)) or (items[1] and items[1].label) or "")
     end
 
-    for idx, item in ipairs(items) do
-        local row = CreateFrame("Button", nil, menu)
-        row:SetSize(192, 20)
-        row:SetPoint("TOPLEFT", menu, "TOPLEFT", 4, -4 - (idx - 1) * 22)
+    local rowPool = {}
+    local function RebuildMenu()
+        local items = GetItems()
+        for _, r in ipairs(rowPool) do
+            r:Hide()
+        end
+        local totalH = math.max(1, #items) * 22
+        menuContent:SetHeight(totalH)
+        local visibleH = math.min(220, totalH + 8)
+        menu:SetHeight(visibleH)
 
-        local hl = row:CreateTexture(nil, "HIGHLIGHT")
-        hl:SetAllPoints()
-        hl:SetColorTexture(0.25, 0.55, 0.85, 0.35)
+        if totalH + 8 <= 220 then
+            scroll:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", -4, 4)
+            if scroll.ScrollBar then scroll.ScrollBar:Hide() end
+            menuContent:SetWidth(192)
+        else
+            scroll:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", -24, 4)
+            if scroll.ScrollBar then scroll.ScrollBar:Show() end
+            menuContent:SetWidth(172)
+        end
 
-        local rowText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-        rowText:SetPoint("LEFT", row, "LEFT", 6, 0)
-        rowText:SetText(item.label)
-
-        row:SetScript("OnClick", function()
-            ChatTabsStylerDB[dbKey] = item.value
-            UpdateText()
-            menu:Hide()
-            activeDropdownMenu = nil
-            ns.StyleAllTabs()
-            ns.RefreshOptionsUI()
-        end)
+        for idx, item in ipairs(items) do
+            local row = rowPool[idx]
+            if not row then
+                row = CreateFrame("Button", nil, menuContent)
+                row:SetHeight(20)
+                local hl = row:CreateTexture(nil, "HIGHLIGHT")
+                hl:SetAllPoints()
+                hl:SetColorTexture(0.25, 0.55, 0.85, 0.35)
+                row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+                row.text:SetPoint("LEFT", row, "LEFT", 6, 0)
+                row.text:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+                row.text:SetJustifyH("LEFT")
+                rowPool[idx] = row
+            end
+            row:SetWidth(menuContent:GetWidth())
+            row:SetPoint("TOPLEFT", menuContent, "TOPLEFT", 0, -(idx - 1) * 22)
+            row.text:SetText(item.label)
+            row:SetScript("OnClick", function()
+                ChatTabsStylerDB[dbKey] = item.value
+                UpdateText()
+                menu:Hide()
+                activeDropdownMenu = nil
+                ns.StyleAllTabs()
+                ns.RefreshOptionsUI()
+            end)
+            row:Show()
+        end
     end
 
     btn:SetScript("OnClick", function()
@@ -336,6 +378,7 @@ local function CreateDropdown(parent, labelText, dbKey, items, x, y)
             activeDropdownMenu = nil
         else
             CloseActiveDropdown()
+            RebuildMenu()
             menu:Show()
             activeDropdownMenu = menu
         end
@@ -491,7 +534,6 @@ function ns.CreateOptionsPanel()
         { key = "GLASS", label = L.PRESET_GLASS },
         { key = "CLASS", label = L.PRESET_CLASS },
         { key = "SHADOW", label = L.PRESET_SHADOW },
-        { key = "BLIZZARD", label = L.PRESET_BLIZZARD },
     }
     local px = 0
     for _, p in ipairs(presetDefs) do
@@ -680,11 +722,13 @@ function ns.CreateOptionsPanel()
 
     CreateSectionHeader(p3, L.SECTION_FONT, 0, y3)
     y3 = y3 - 26
-    local fontItems = {}
-    for _, f in ipairs(ns.FONTS) do
-        table.insert(fontItems, { value = f.key, label = f.name })
-    end
-    CreateDropdown(p3, L.FONT_FACE, "fontKey", fontItems, 0, y3)
+    CreateDropdown(p3, L.FONT_FACE, "fontKey", function()
+        local items = {}
+        for _, f in ipairs(ns.GetAvailableFonts()) do
+            table.insert(items, { value = f.key, label = f.name })
+        end
+        return items
+    end, 0, y3)
     CreateDropdown(p3, L.FONT_OUTLINE, "fontOutline", {
         { value = "", label = L.OUTLINE_NONE },
         { value = "OUTLINE", label = L.OUTLINE_THIN },
