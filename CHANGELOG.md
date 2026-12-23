@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.2
+- Updated `usecase-options.jpg` showcase graphic to display accurate built-in preset names.
+
 ## v1.0.1
 - Added automatic font discovery via **LibSharedMedia-3.0** (`OptionalDeps: LibSharedMedia-3.0`) with a scrollable font dropdown.
 - Removed the **Blizzard Default** preset button from Quick Presets.
