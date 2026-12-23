@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: ChatTabsStyler
+## Notes: Customize and style your WoW chat tabs with modern themes, fonts, colors, and hover effects.
+## Notes-deDE: Passe deine WoW-Chat-Tabs mit modernen Themes, Schriftarten, Farben und Hover-Effekten an.
+## Notes-frFR: Personnalisez vos onglets de discussion WoW avec des thèmes modernes, polices, couleurs et effets de survol.
+## Notes-esES: Personaliza tus pestañas de chat de WoW con temas modernos, fuentes, colores y efectos al pasar el ratón.
+## Notes-esMX: Personaliza tus pestañas de chat de WoW con temas modernos, fuentes, colores y efectos al pasar el cursor.
+## Notes-ptBR: Personalize suas abas de bate-papo do WoW com temas modernos, fontes, cores e efeitos de foco.
+## Notes-itIT: Personalizza le schede della chat di WoW con temi moderni, caratteri, colori ed effetti al passaggio del mouse.
+## Notes-ruRU: Настройте вкладки чата WoW с помощью современных тем, шрифтов, цветов и эффектов наведения.
+## Notes-koKR: 현대적인 테마, 글꼴, 색상 및 마우스오버 효과로 WoW 대화 탭을 꾸며보세요.
+## Notes-zhCN: 使用现代主题、字体、颜色和悬停效果自定义您的魔兽世界聊天标签页。
+## Notes-zhTW: 使用現代主題、字型、顏色和懸停效果自訂您的魔獸世界聊天分頁。
+## Author: sebigentner
+## Version: 1.0.0
+## SavedVariables: ChatTabsStylerDB
+## Category-enUS: Chat & Communication
+## X-Category: Chat & Communication
+## X-License: MIT
+## X-Website: https://github.com/sebigentner/ChatTabsStyler
+## X-Curse-Project-ID: 1896915
+
+Locales.lua
+ChatTabsStyler.lua
+Options.lua
